@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { gradientText, iconButton } from '@/ds'
 import IconClose from './icons/IconClose.vue'
@@ -175,9 +175,60 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && open.value) closeChat()
 }
 
-onMounted(() => document.addEventListener('keydown', onKeydown))
+// En el móvil el chat abierto ocupa la pantalla entera, como una conversación de WhatsApp, y se
+// ajusta al hueco que deja el teclado (visualViewport): cabecera arriba, barra de escribir abajo.
+const mobileQuery = window.matchMedia('(max-width: 639px)')
+const isMobile = ref(mobileQuery.matches)
+const fullscreen = computed(() => open.value && isMobile.value)
+const viewport = ref<{ top: number; height: number } | null>(null)
+
+const fullscreenStyle = computed(() =>
+  fullscreen.value && viewport.value
+    ? { top: `${viewport.value.top}px`, height: `${viewport.value.height}px`, bottom: 'auto' }
+    : undefined,
+)
+
+function updateViewport() {
+  const vv = window.visualViewport
+  if (!vv) return
+  viewport.value = { top: vv.offsetTop, height: vv.height }
+  if (fullscreen.value) scrollToEnd()
+}
+
+function onMobileChange(event: MediaQueryListEvent) {
+  isMobile.value = event.matches
+}
+
+// Con el chat a pantalla completa, la página de detrás no se desplaza y el botón «atrás» del
+// móvil cierra el chat en vez de salir de la web
+watch(fullscreen, (value) => {
+  document.documentElement.style.overflow = value ? 'hidden' : ''
+  if (value) {
+    updateViewport()
+    history.pushState({ chat: true }, '')
+  } else if (history.state?.chat) {
+    history.back()
+  }
+})
+
+function onPopState() {
+  if (open.value) open.value = false
+}
+
+onMounted(() => {
+  document.addEventListener('keydown', onKeydown)
+  mobileQuery.addEventListener('change', onMobileChange)
+  window.visualViewport?.addEventListener('resize', updateViewport)
+  window.visualViewport?.addEventListener('scroll', updateViewport)
+  window.addEventListener('popstate', onPopState)
+})
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', onKeydown)
+  mobileQuery.removeEventListener('change', onMobileChange)
+  window.visualViewport?.removeEventListener('resize', updateViewport)
+  window.visualViewport?.removeEventListener('scroll', updateViewport)
+  window.removeEventListener('popstate', onPopState)
+  document.documentElement.style.overflow = ''
   pending?.abort()
 })
 </script>
@@ -192,14 +243,26 @@ onBeforeUnmount(() => {
   >
     <div
       v-if="open"
-      class="fixed inset-0 z-40 bg-gray-900/40 backdrop-blur-[2px]"
+      class="fixed inset-0 z-50 bg-gray-900/40 backdrop-blur-[2px] max-sm:hidden"
       aria-hidden="true"
       @click="closeChat"
     />
   </Transition>
 
-  <div class="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-4 pb-4 sm:pb-6">
-    <div class="pointer-events-auto mx-auto w-full max-w-2xl">
+  <!-- Móvil con el chat abierto: pantalla completa (ver fullscreenStyle) -->
+  <div
+    class="fixed inset-x-0 bottom-0 z-50"
+    :class="
+      fullscreen
+        ? 'top-0 flex flex-col bg-white dark:bg-gray-800'
+        : 'pointer-events-none px-4 pb-4 sm:pb-6'
+    "
+    :style="fullscreenStyle"
+  >
+    <div
+      class="pointer-events-auto mx-auto w-full max-w-2xl"
+      :class="{ 'flex min-h-0 flex-1 flex-col': fullscreen }"
+    >
       <Transition
         enter-active-class="transition duration-200 ease-out motion-reduce:transition-none"
         enter-from-class="translate-y-4 opacity-0"
@@ -209,13 +272,19 @@ onBeforeUnmount(() => {
         <section
           v-if="open"
           id="chat-panel"
-          class="mb-3 flex max-h-[min(36rem,calc(100svh-9rem))] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-800"
+          class="flex flex-col overflow-hidden bg-white dark:bg-gray-800"
+          :class="
+            fullscreen
+              ? 'min-h-0 flex-1'
+              : 'mb-3 max-h-[min(36rem,calc(100svh-9rem))] rounded-2xl border border-gray-200 shadow-2xl dark:border-gray-700'
+          "
           aria-labelledby="chat-title"
         >
           <header
-            class="flex items-center gap-3 border-b border-gray-200 px-5 py-3 dark:border-gray-700"
+            class="flex items-center gap-3 border-b border-gray-200 px-4 py-3 sm:px-5 dark:border-gray-700"
+            :class="{ 'pt-[max(0.75rem,env(safe-area-inset-top))]': fullscreen }"
           >
-            <img :src="avatarUrl" alt="" class="size-10 shrink-0 rounded-lg" />
+            <img :src="avatarUrl" alt="" class="size-9 shrink-0 rounded-lg sm:size-10" />
             <div class="min-w-0 flex-1">
               <h2
                 id="chat-title"
@@ -224,9 +293,11 @@ onBeforeUnmount(() => {
               >
                 {{ t('chat.title') }}
               </h2>
-              <p class="m-0 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                <span class="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
-                {{ t('chat.subtitle') }}
+              <p
+                class="m-0 flex min-w-0 items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400"
+              >
+                <span class="size-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
+                <span class="truncate">{{ t('chat.subtitle') }}</span>
               </p>
             </div>
             <button
@@ -249,7 +320,7 @@ onBeforeUnmount(() => {
             <li
               v-for="message in messages"
               :key="message.id"
-              class="flex items-end gap-2"
+              class="flex items-end gap-2 first:mt-auto"
               :class="message.role === 'user' ? 'justify-end' : 'justify-start'"
             >
               <img
@@ -291,13 +362,13 @@ onBeforeUnmount(() => {
           </ol>
 
           <ul
-            class="m-0 flex list-none flex-wrap gap-2 px-5 pb-4"
+            class="m-0 flex list-none gap-2 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:flex-wrap"
             :aria-label="t('chat.suggestionsLabel')"
           >
-            <li v-for="suggestion in suggestions" :key="suggestion">
+            <li v-for="suggestion in suggestions" :key="suggestion" class="shrink-0">
               <button
                 type="button"
-                class="cursor-pointer rounded-full border border-gray-300 bg-transparent px-3 py-1.5 font-text text-xs text-gray-800 transition hover:border-blue-500 hover:text-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-default disabled:opacity-50 dark:border-gray-600 dark:text-white dark:hover:border-blue-500 dark:hover:text-blue-500"
+                class="cursor-pointer rounded-full whitespace-nowrap border border-gray-300 bg-transparent px-3 py-1.5 font-text text-xs text-gray-800 transition hover:border-blue-500 hover:text-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-default disabled:opacity-50 dark:border-gray-600 dark:text-white dark:hover:border-blue-500 dark:hover:text-blue-500"
                 :disabled="typing"
                 @click="send(suggestion)"
               >
@@ -330,14 +401,23 @@ onBeforeUnmount(() => {
         </section>
       </Transition>
 
-      <form class="group relative" @submit.prevent="send()">
-        <!-- Halo con el degradado azul del DS, más intenso al escribir -->
+      <form
+        class="group relative"
+        :class="{
+          'border-t border-gray-200 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] dark:border-gray-700':
+            fullscreen,
+        }"
+        @submit.prevent="send()"
+      >
+        <!-- Halo con el degradado azul del DS, más intenso al escribir (no en pantalla completa) -->
         <div
+          v-if="!fullscreen"
           class="absolute -inset-1 rounded-full bg-radial-blue opacity-30 blur-lg transition group-focus-within:opacity-60"
           aria-hidden="true"
         />
         <div
-          class="relative flex items-center gap-2 rounded-full border border-gray-200 bg-white/90 py-2 pr-2 pl-6 shadow-lg backdrop-blur-md transition focus-within:border-blue-500 dark:border-gray-700 dark:bg-gray-800/90 dark:focus-within:border-blue-500"
+          class="relative flex items-center gap-2 rounded-full border border-gray-200 bg-white/90 pr-2 backdrop-blur-md transition focus-within:border-blue-500 dark:border-gray-700 dark:bg-gray-800/90 dark:focus-within:border-blue-500"
+          :class="fullscreen ? 'py-1 pl-5' : 'py-2 pl-6 shadow-lg'"
         >
           <label for="chat-input" class="sr-only">{{ t('chat.inputLabel') }}</label>
           <input

@@ -300,7 +300,7 @@
     "inputLabel": "Escribe tu pregunta",
     "send": "Enviar",
     "title": "Habla conmigo",
-    "subtitle": "Mi versión con IA · puede equivocarse",
+    "subtitle": "Mi versión con IA",
     "close": "Cerrar el chat",
     "log": "Conversación",
     "you": "Tú",
@@ -318,7 +318,7 @@
       "userLimit": "Ya has hecho las {limit} preguntas que permite el chat por persona y día. Podrás volver a preguntarme a partir de las {time}. Mientras tanto, escríbeme a caldeiro.tech{'@'}pm.me.",
       "globalLimit": "El chat ha llegado a su límite de preguntas de hoy. Vuelve a partir de las {time} o escríbeme a caldeiro.tech{'@'}pm.me."
     },
-    "placeholderLimit": "Límite de hoy alcanzado · vuelve a las {time}",
+    "placeholderLimit": "Podrás preguntar a las {time}",
     "usage": {
       "user": "Tus preguntas hoy: {used}/{limit}",
       "global": "Total del chat hoy: {used}/{limit}"
