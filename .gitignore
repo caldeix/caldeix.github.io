@@ -40,3 +40,6 @@ __screenshots__/
 
 # Borradores y fuente del CV (el PDF publicado está en public/assets/cv.pdf)
 cv/
+
+# Caché local de Wrangler (chat-worker)
+.wrangler

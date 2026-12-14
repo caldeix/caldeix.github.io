@@ -99,6 +99,7 @@
         "type": "Jornada completa",
         "achievements": [
           "Desarrollo de APIs REST en PHP nativo (y alguna en Laravel), y personalización de frontales en Vue.",
+          "Certificación de ATLS en el Esquema Nacional de Seguridad (ENS): responsable de toda la parte de software, reforzando la seguridad de nuestras APIs REST.",
           "Migraciones críticas de software: de PHP 5 a 8.5 y de MySQL 5 a 8.",
           "Automatizaciones en Python que integran GPT y modelos de IA propios.",
           "Colas de procesos y envío de correos en Java para sistemas internos."
@@ -293,5 +294,35 @@
       "text": "Tengo más proyectos, perfiles y cosas que voy probando. Están todos en mi página de enlaces.",
       "button": "Ver mis links"
     }
+  },
+  "chat": {
+    "placeholder": "Pregúntame lo que quieras…",
+    "inputLabel": "Escribe tu pregunta",
+    "send": "Enviar",
+    "title": "Habla conmigo",
+    "subtitle": "Mi versión con IA · puede equivocarse",
+    "close": "Cerrar el chat",
+    "log": "Conversación",
+    "you": "Tú",
+    "typing": "Escribiendo…",
+    "suggestionsLabel": "Preguntas sugeridas",
+    "suggestions": [
+      "¿En qué estás especializado?",
+      "¿Qué proyectos has hecho?",
+      "¿Cómo puedo contactarte?"
+    ],
+    "greeting": "¡Hola! Soy Luis, bueno, mi versión con IA. Pregúntame por mi experiencia, mis proyectos o cómo contactar conmigo.",
+    "errors": {
+      "unavailable": "Ahora mismo no puedo responder. Prueba en un rato o escríbeme a caldeiro.tech{'@'}pm.me.",
+      "rateLimit": "Vas muy rápido. Espera un minuto y vuelve a preguntarme.",
+      "userLimit": "Ya has hecho las {limit} preguntas que permite el chat por persona y día. Podrás volver a preguntarme a partir de las {time}. Mientras tanto, escríbeme a caldeiro.tech{'@'}pm.me.",
+      "globalLimit": "El chat ha llegado a su límite de preguntas de hoy. Vuelve a partir de las {time} o escríbeme a caldeiro.tech{'@'}pm.me."
+    },
+    "placeholderLimit": "Límite de hoy alcanzado · vuelve a las {time}",
+    "usage": {
+      "user": "Tus preguntas hoy: {used}/{limit}",
+      "global": "Total del chat hoy: {used}/{limit}"
+    },
+    "assistantName": "Luis (IA)"
   }
 }

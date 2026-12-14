@@ -1,0 +1,13 @@
+{
+  "name": "caldeix-chat",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "prompt": "esbuild src/knowledge.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.wrangler/knowledge.mjs && node scripts/print-prompt.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}
