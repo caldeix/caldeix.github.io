@@ -175,9 +175,10 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && open.value) closeChat()
 }
 
-// En el móvil el chat abierto ocupa la pantalla entera, como una conversación de WhatsApp, y se
-// ajusta al hueco que deja el teclado (visualViewport): cabecera arriba, barra de escribir abajo.
-const mobileQuery = window.matchMedia('(max-width: 639px)')
+// En el móvil, en vertical o girado, el chat abierto ocupa la pantalla entera, como una conversación
+// de WhatsApp, y se ajusta al hueco que deja el teclado (visualViewport): cabecera arriba, barra de
+// escribir abajo.
+const mobileQuery = window.matchMedia('(max-width: 639px), (max-height: 480px)')
 const isMobile = ref(mobileQuery.matches)
 const fullscreen = computed(() => open.value && isMobile.value)
 const viewport = ref<{ top: number; height: number } | null>(null)
@@ -203,12 +204,15 @@ function onMobileChange(event: MediaQueryListEvent) {
 // móvil cierra el chat en vez de salir de la web
 watch(fullscreen, (value) => {
   document.documentElement.style.overflow = value ? 'hidden' : ''
-  if (value) {
-    updateViewport()
-    history.pushState({ chat: true }, '')
-  } else if (history.state?.chat) {
-    history.back()
-  }
+  if (!value) return
+  updateViewport()
+  if (!history.state?.chat) history.pushState({ chat: true }, '')
+})
+
+// La entrada del historial se quita al cerrar el chat, no al salir de pantalla completa: si no,
+// girar el móvil lo cerraría
+watch(open, (value) => {
+  if (!value && history.state?.chat) history.back()
 })
 
 function onPopState() {
@@ -221,6 +225,8 @@ onMounted(() => {
   window.visualViewport?.addEventListener('resize', updateViewport)
   window.visualViewport?.addEventListener('scroll', updateViewport)
   window.addEventListener('popstate', onPopState)
+  // Se ha recargado la página con el chat abierto: sobra su entrada en el historial
+  if (history.state?.chat) history.back()
 })
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', onKeydown)
@@ -242,8 +248,8 @@ onBeforeUnmount(() => {
     leave-to-class="opacity-0"
   >
     <div
-      v-if="open"
-      class="fixed inset-0 z-50 bg-gray-900/40 backdrop-blur-[2px] max-sm:hidden"
+      v-if="open && !fullscreen"
+      class="fixed inset-0 z-50 bg-gray-900/40 backdrop-blur-[2px]"
       aria-hidden="true"
       @click="closeChat"
     />
@@ -361,8 +367,9 @@ onBeforeUnmount(() => {
             </li>
           </ol>
 
+          <!-- Con el móvil girado se ocultan las sugerencias y el uso, para dejar sitio a los mensajes -->
           <ul
-            class="m-0 flex list-none gap-2 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:flex-wrap"
+            class="m-0 flex list-none gap-2 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:flex-wrap [@media(max-height:480px)]:hidden"
             :aria-label="t('chat.suggestionsLabel')"
           >
             <li v-for="suggestion in suggestions" :key="suggestion" class="shrink-0">
@@ -380,7 +387,7 @@ onBeforeUnmount(() => {
           <!-- Uso de hoy: preguntas de este visitante y del chat entero -->
           <p
             v-if="usage"
-            class="m-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-gray-200 px-5 py-2 text-xs text-gray-500 tabular-nums dark:border-gray-700 dark:text-gray-400"
+            class="m-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-gray-200 px-5 py-2 text-xs text-gray-500 tabular-nums dark:border-gray-700 dark:text-gray-400 [@media(max-height:480px)]:hidden"
           >
             <span
               :class="{
