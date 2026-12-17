@@ -32,6 +32,8 @@ type ChatResponse = {
 
 const CHAT_URL = import.meta.env.VITE_CHAT_URL
 const TIMEOUT_MS = 25_000
+/** Máximo de caracteres por pregunta, el mismo que aplica el Worker (MAX_LENGTH) */
+const MAX_LENGTH = 1000
 
 const { t, tm, rt } = useI18n()
 
@@ -377,7 +379,7 @@ onBeforeUnmount(() => {
                 class="size-7 shrink-0 rounded-md"
               />
               <p
-                class="m-0 max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line"
+                class="m-0 max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed wrap-anywhere whitespace-pre-line"
                 :class="
                   message.role === 'user'
                     ? 'rounded-br-sm bg-blue-500 text-white'
@@ -491,6 +493,7 @@ onBeforeUnmount(() => {
             v-model="draft"
             type="text"
             autocomplete="off"
+            :maxlength="MAX_LENGTH"
             enterkeyhint="send"
             class="h-11 min-w-0 flex-1 border-0 bg-transparent font-text text-base text-gray-800 outline-none placeholder:text-gray-500 dark:text-white dark:placeholder:text-gray-400"
             :placeholder="
