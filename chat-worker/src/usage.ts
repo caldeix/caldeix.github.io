@@ -46,9 +46,29 @@ export function nextReset(now = new Date()): string {
   return new Date(midnight - offset).toISOString()
 }
 
-/** Identificador del visitante: hash de su IP y del día, para no guardar IPs */
+/**
+ * Conexión a la que pertenece una IP. En IPv4 es la propia IP; en IPv6, su bloque /64, porque una
+ * sola conexión doméstica tiene millones de direcciones y cada una contaría como otra persona.
+ */
+export function networkOf(ip: string): string {
+  if (!ip.includes(':')) return ip
+  const mapped = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i)
+  if (mapped) return mapped[1]!
+
+  const [head = '', tail] = ip.toLowerCase().split('::')
+  const left = head ? head.split(':') : []
+  const right = tail ? tail.split(':') : []
+  const zeros = tail === undefined ? 0 : Math.max(0, 8 - left.length - right.length)
+  const groups = [...left, ...Array<string>(zeros).fill('0'), ...right]
+  return groups
+    .slice(0, 4)
+    .map((group) => group.replace(/^0+(?=.)/, ''))
+    .join(':')
+}
+
+/** Identificador del visitante: hash de su conexión y del día, para no guardar IPs */
 export async function visitorId(ip: string, day: string): Promise<string> {
-  const data = new TextEncoder().encode(`${day}|${ip}`)
+  const data = new TextEncoder().encode(`${day}|${networkOf(ip)}`)
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data))
   return Array.from(hash.slice(0, 12), (b) => b.toString(16).padStart(2, '0')).join('')
 }

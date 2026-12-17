@@ -52,6 +52,16 @@ describe('límites', () => {
     expect((await ask(env, question('a'), { ip: '203.0.113.2' })).status).toBe(200)
   })
 
+  it('cuenta como una persona todas las direcciones de una conexión IPv6', async () => {
+    const { env } = createEnv()
+    let answered = 0
+    for (let i = 0; i < 30; i++) {
+      const { status } = await ask(env, question('a'), { ip: `2001:db8:1:2::${i.toString(16)}` })
+      if (status === 200) answered++
+    }
+    expect(answered).toBe(10)
+  })
+
   it('corta al llegar al total del día', async () => {
     const { env } = createEnv({ GLOBAL_DAILY_LIMIT: '2' })
     await ask(env, question('a'), { ip: '203.0.113.1' })
