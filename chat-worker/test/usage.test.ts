@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { networkOf, nextReset, usageDay } from '../src/usage'
+import { networkOf, nextReset, usageDay, visitorId } from '../src/usage'
 import { createCounter } from './helpers'
 
 const limits = { user: 10, global: 500 }
@@ -13,6 +13,17 @@ describe('conexión del visitante', () => {
     ['2001:db8::1', '2001:db8:0:0'],
     ['::1', '0:0:0:0'],
   ])('%s → %s', (ip, network) => expect(networkOf(ip)).toBe(network))
+})
+
+describe('identificador del visitante', () => {
+  it('es estable en el día y cambia con el día, la conexión y el secreto', async () => {
+    const id = await visitorId('203.0.113.7', '2026-12-17', 'a')
+    expect(id).toMatch(/^[0-9a-f]{24}$/)
+    expect(await visitorId('203.0.113.7', '2026-12-17', 'a')).toBe(id)
+    expect(await visitorId('203.0.113.7', '2026-12-18', 'a')).not.toBe(id)
+    expect(await visitorId('203.0.113.8', '2026-12-17', 'a')).not.toBe(id)
+    expect(await visitorId('203.0.113.7', '2026-12-17', 'b')).not.toBe(id)
+  })
 })
 
 describe('día de uso', () => {

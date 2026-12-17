@@ -77,10 +77,18 @@ export function networkOf(ip: string): string {
     .join(':')
 }
 
-/** Identificador del visitante: hash de su conexión y del día, para no guardar IPs */
-export async function visitorId(ip: string, day: string): Promise<string> {
-  const data = new TextEncoder().encode(`${day}|${networkOf(ip)}`)
-  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data))
+/**
+ * Identificador del visitante, para no guardar IPs: su conexión y el día, firmados con un secreto.
+ * Sin el secreto se podría averiguar la IP probándolas todas.
+ */
+export async function visitorId(ip: string, day: string, secret: string): Promise<string> {
+  const encoder = new TextEncoder()
+  const algorithm = { name: 'HMAC', hash: 'SHA-256' }
+  const key = await crypto.subtle.importKey('raw', encoder.encode(secret), algorithm, false, [
+    'sign',
+  ])
+  const data = encoder.encode(`${day}|${networkOf(ip)}`)
+  const hash = new Uint8Array(await crypto.subtle.sign('HMAC', key, data))
   return Array.from(hash.slice(0, 12), (b) => b.toString(16).padStart(2, '0')).join('')
 }
 

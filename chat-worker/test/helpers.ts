@@ -32,6 +32,7 @@ export function createEnv(overrides: Record<string, unknown> = {}) {
     },
     RATE_LIMITER: { limit: async () => ({ success: true }) },
     USAGE: { idFromName: (name: string) => name, get: () => counter },
+    VISITOR_SECRET: 'secreto-de-prueba',
     GEMINI_MODEL: 'gemini',
     WORKERS_AI_MODEL: 'llama',
     ALLOWED_ORIGINS: ORIGIN,

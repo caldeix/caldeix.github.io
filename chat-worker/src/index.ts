@@ -13,6 +13,8 @@ interface Env {
   RATE_LIMITER: { limit(options: { key: string }): Promise<{ success: boolean }> }
   USAGE: DurableObjectNamespace<UsageCounter>
   GEMINI_API_KEY?: string
+  /** Texto aleatorio con el que se firma el identificador de cada visitante (usage.ts) */
+  VISITOR_SECRET?: string
   GEMINI_MODEL: string
   WORKERS_AI_MODEL: string
   ALLOWED_ORIGINS: string
@@ -142,7 +144,9 @@ export default {
       global: Number(env.GLOBAL_DAILY_LIMIT),
     }
     const day = usageDay()
-    const visitor = await visitorId(request.headers.get('CF-Connecting-IP') ?? 'unknown', day)
+    if (!env.VISITOR_SECRET) console.warn('Falta el secreto VISITOR_SECRET')
+    const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown'
+    const visitor = await visitorId(ip, day, env.VISITOR_SECRET || 'sin-secreto')
     const counter = env.USAGE.get(env.USAGE.idFromName('chat'))
 
     if (request.method === 'GET' && path === '/usage') {

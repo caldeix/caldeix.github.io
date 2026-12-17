@@ -3,6 +3,7 @@
 // cuota gratuita, responde con Workers AI.
 //   Desplegar:            npm run deploy
 //   Guardar la clave:     npx wrangler secret put GEMINI_API_KEY
+//   Firma de visitantes:  npx wrangler secret put VISITOR_SECRET  (cualquier texto largo aleatorio)
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "caldeix-chat",
