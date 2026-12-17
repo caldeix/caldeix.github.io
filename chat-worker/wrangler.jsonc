@@ -9,7 +9,8 @@
   "name": "caldeix-chat",
   "main": "src/index.ts",
   "compatibility_date": "2026-09-01",
-  "observability": { "enabled": true },
+  // Solo se guardan los avisos del código: el registro de cada petición lleva la IP del visitante
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
 
   // Modelo de respaldo de Cloudflare (sin clave, con cuota diaria gratuita)
   "ai": { "binding": "AI" },
