@@ -88,7 +88,10 @@ function move(count: number) {
 const paused = ref(reducedMotion.matches)
 const hovering = ref(false)
 const dragging = ref(false)
-const playing = computed(() => !paused.value && !hovering.value && !dragging.value)
+/** El anillo se ve en la pantalla: si no, no gasta batería girando */
+const inView = ref(false)
+const playing = computed(() => inView.value && !paused.value && !hovering.value && !dragging.value)
+let viewObserver: IntersectionObserver | undefined
 let timer: ReturnType<typeof setInterval> | undefined
 
 function schedule() {
@@ -157,11 +160,15 @@ function onKeydown(event: KeyboardEvent) {
 
 onMounted(() => {
   wide.addEventListener('change', onWideChange)
-  schedule()
+  viewObserver = new IntersectionObserver((entries) => {
+    inView.value = entries.at(-1)?.isIntersecting ?? false
+  })
+  if (stage.value) viewObserver.observe(stage.value)
 })
 
 onBeforeUnmount(() => {
   wide.removeEventListener('change', onWideChange)
+  viewObserver?.disconnect()
   clearInterval(timer)
   cancelAnimationFrame(frame)
 })
