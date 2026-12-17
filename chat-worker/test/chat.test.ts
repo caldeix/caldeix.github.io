@@ -42,6 +42,30 @@ describe('peticiones', () => {
   })
 })
 
+describe('Gemini', () => {
+  const gemini = { GEMINI_API_KEY: 'clave-de-prueba' }
+
+  it('responde con Gemini si funciona', async () => {
+    const reply = { candidates: [{ content: { parts: [{ text: ' Hola ' }] } }] }
+    vi.stubGlobal('fetch', async () => Response.json(reply))
+    const { env, asked } = createEnv(gemini)
+    const { data } = await ask(env, question('a'))
+    expect(data).toMatchObject({ reply: 'Hola', provider: 'gemini' })
+    expect(asked).toHaveLength(0)
+  })
+
+  it('usa Workers AI si Gemini se queda colgado', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort())
+    vi.stubGlobal('fetch', (_url: string, { signal }: RequestInit) =>
+      signal?.aborted ? Promise.reject(signal.reason) : new Promise(() => {}),
+    )
+    const { env } = createEnv(gemini)
+    const { data } = await ask(env, question('a'))
+    expect(data.provider).toBe('workers-ai')
+    expect(timeout).toHaveBeenCalledWith(10_000)
+  })
+})
+
 describe('límites', () => {
   it('deja 10 preguntas al día por persona', async () => {
     const { env } = createEnv()

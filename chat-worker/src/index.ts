@@ -25,6 +25,8 @@ type Message = { role: 'user' | 'assistant'; text: string }
 const MAX_MESSAGES = 12
 const MAX_LENGTH = 1000
 const MAX_OUTPUT_TOKENS = 600
+/** Si Gemini tarda más, responde Workers AI: la web deja de esperar a los 25 s */
+const GEMINI_TIMEOUT_MS = 10_000
 
 const SYSTEM_PROMPT = buildSystemPrompt()
 
@@ -77,6 +79,7 @@ async function askGemini(env: Env, messages: Message[]): Promise<string> {
     `https://generativelanguage.googleapis.com/v1beta/models/${env.GEMINI_MODEL}:generateContent`,
     {
       method: 'POST',
+      signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
