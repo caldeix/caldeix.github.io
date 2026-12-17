@@ -24,9 +24,15 @@ const activeSection = useActiveSection(links.map((link) => link.id))
 
 const { isDark, toggle } = useTheme()
 const menuOpen = ref(false)
+const header = ref<HTMLElement | null>(null)
 
 function closeMenu() {
   menuOpen.value = false
+}
+
+/** Al tocar fuera de la cabecera se cierra el menú */
+function onDocumentClick(event: MouseEvent) {
+  if (!header.value?.contains(event.target as Node)) closeMenu()
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -38,17 +44,20 @@ const desktop = window.matchMedia('(min-width: 64rem)')
 
 onMounted(() => {
   document.addEventListener('keydown', onKeydown)
+  document.addEventListener('click', onDocumentClick)
   desktop.addEventListener('change', closeMenu)
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', onKeydown)
+  document.removeEventListener('click', onDocumentClick)
   desktop.removeEventListener('change', closeMenu)
 })
 </script>
 
 <template>
   <header
+    ref="header"
     class="sticky top-0 z-50 border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900"
   >
     <div class="container mx-auto flex h-16 items-center justify-between gap-4 px-4">

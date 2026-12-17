@@ -12,7 +12,7 @@ function highlights(id: string): string[] {
 }
 
 const linkClass =
-  'inline-flex items-center gap-1.5 rounded-sm font-text text-sm font-bold text-blue-600 no-underline transition hover:text-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400'
+  'inline-flex min-h-8 items-center gap-1.5 rounded-sm font-text text-sm font-bold text-blue-600 no-underline transition hover:text-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400'
 </script>
 
 <template>

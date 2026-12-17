@@ -138,7 +138,7 @@ function onDialogClick(event: MouseEvent) {
                 :href="certification.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex w-fit items-center gap-1.5 rounded-sm font-text text-sm font-bold text-blue-600 no-underline transition hover:text-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400"
+                class="inline-flex min-h-8 w-fit items-center gap-1.5 rounded-sm font-text text-sm font-bold text-blue-600 no-underline transition hover:text-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400"
               >
                 {{ t('education.showCredential') }}
                 <IconExternal />
