@@ -78,7 +78,14 @@ const linkClass =
                 :key="item.name"
                 class="inline-flex h-7 items-center gap-1.5 rounded-full bg-white pr-3 pl-1.5 font-text text-xs font-medium text-gray-800 ring-1 ring-gray-200 dark:ring-0"
               >
-                <img :src="item.logo" alt="" width="16" height="16" class="size-4 object-contain" />
+                <img
+                  loading="lazy"
+                  :src="item.logo"
+                  alt=""
+                  width="16"
+                  height="16"
+                  class="size-4 object-contain"
+                />
                 {{ item.name }}
               </li>
             </ul>

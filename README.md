@@ -19,12 +19,12 @@ npm run dev
 La web queda en `http://localhost:5173`. Ese es el único puerto local que acepta el Worker, y el
 chat de desarrollo usa el Worker publicado: las preguntas de prueba gastan del límite diario.
 
-| Comando              | Qué hace                                 |
-| -------------------- | ---------------------------------------- |
-| `npm run dev`        | Arranca la web en desarrollo             |
-| `npm run build`      | Comprueba los tipos y compila en `dist/` |
-| `npm run preview`    | Sirve lo compilado, tal como se publica  |
-| `npm run type-check` | Solo comprueba los tipos                 |
+| Comando              | Qué hace                                                               |
+| -------------------- | ---------------------------------------------------------------------- |
+| `npm run dev`        | Arranca la web en desarrollo                                           |
+| `npm run build`      | Comprueba los tipos, compila en `dist/` y escribe el HTML de la página |
+| `npm run preview`    | Sirve lo compilado, tal como se publica                                |
+| `npm run type-check` | Solo comprueba los tipos                                               |
 
 ## Cambiar el contenido
 

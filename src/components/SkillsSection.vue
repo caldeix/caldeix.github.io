@@ -211,6 +211,7 @@ onBeforeUnmount(() => {
             class="flex h-14 min-w-14 items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 ring-1 ring-gray-200 dark:ring-0"
           >
             <img
+              loading="lazy"
               v-for="src in skill.logos"
               :key="src"
               :src="src"

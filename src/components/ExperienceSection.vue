@@ -230,6 +230,7 @@ function hidden(job: Job): boolean {
                   class="inline-flex h-7 items-center gap-1.5 rounded-full bg-white pr-3 pl-1.5 font-text text-xs font-medium text-gray-800 ring-1 ring-gray-200 dark:ring-0"
                 >
                   <img
+                    loading="lazy"
                     v-for="src in skill.logos.slice(0, 1)"
                     :key="src"
                     :src="src"

@@ -13,7 +13,8 @@ const props = withDefaults(
 )
 
 const index = ref(0)
-const shown = ref('')
+// En el HTML que se escribe al compilar la primera frase va entera, porque nadie la anima
+const shown = ref(import.meta.env.SSR ? (props.phrases[0] ?? '') : '')
 const writing = ref(false)
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')

@@ -12,6 +12,9 @@ import TheHeader from './components/TheHeader.vue'
 
 // Con el chat abierto, la página de detrás no recibe el foco ni la leen los lectores de pantalla
 const chatOpen = ref(false)
+
+// El HTML que se escribe al compilar va sin el chat: sin JavaScript no funciona
+const prerendering = import.meta.env.SSR
 </script>
 
 <template>
@@ -30,5 +33,5 @@ const chatOpen = ref(false)
     <SectionDivider />
     <ProjectsSection />
   </main>
-  <ChatWidget v-model:open="chatOpen" />
+  <ChatWidget v-if="!prerendering" v-model:open="chatOpen" />
 </template>

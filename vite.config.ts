@@ -50,6 +50,9 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [vue(), tailwindcss(), contentSecurityPolicy(env.VITE_CHAT_URL)],
+    // Los logos van en su fichero y no dentro del código: salen varias veces en la página, y así
+    // se descargan una sola vez y solo al acercarse a ellos
+    build: { assetsInlineLimit: 0 },
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
