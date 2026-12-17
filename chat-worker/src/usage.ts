@@ -16,9 +16,9 @@ export function usageDay(now = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(now)
 }
 
-/** Próxima medianoche del Pacífico, en ISO (UTC) */
-export function nextReset(now = new Date()): string {
-  const parts = Object.fromEntries(
+/** Fecha y hora del Pacífico en un momento dado, como números */
+function pacificParts(moment: Date): Record<string, number> {
+  return Object.fromEntries(
     new Intl.DateTimeFormat('en-US', {
       timeZone: TIME_ZONE,
       hourCycle: 'h23',
@@ -29,10 +29,14 @@ export function nextReset(now = new Date()): string {
       minute: '2-digit',
       second: '2-digit',
     })
-      .formatToParts(now)
+      .formatToParts(moment)
       .map((part) => [part.type, Number(part.value)]),
   ) as Record<string, number>
-  // Diferencia entre la hora del Pacífico y UTC en este momento
+}
+
+/** Diferencia en milisegundos entre la hora del Pacífico y UTC en un momento dado */
+function pacificOffset(moment: Date): number {
+  const parts = pacificParts(moment)
   const pacificAsUtc = Date.UTC(
     parts.year!,
     parts.month! - 1,
@@ -41,9 +45,16 @@ export function nextReset(now = new Date()): string {
     parts.minute!,
     parts.second!,
   )
-  const offset = pacificAsUtc - Math.floor(now.getTime() / 1000) * 1000
+  return pacificAsUtc - Math.floor(moment.getTime() / 1000) * 1000
+}
+
+/** Próxima medianoche del Pacífico, en ISO (UTC) */
+export function nextReset(now = new Date()): string {
+  const parts = pacificParts(now)
   const midnight = Date.UTC(parts.year!, parts.month! - 1, parts.day! + 1)
-  return new Date(midnight - offset).toISOString()
+  // La diferencia horaria es la de esa medianoche: si la hora cambia antes, no es la de ahora
+  const approximate = new Date(midnight - pacificOffset(now))
+  return new Date(midnight - pacificOffset(approximate)).toISOString()
 }
 
 /**
@@ -74,9 +85,10 @@ export async function visitorId(ip: string, day: string): Promise<string> {
 }
 
 export class UsageCounter extends DurableObject {
-  /** Si ha cambiado el día, empieza de cero */
+  /** Si ha cambiado el día, empieza de cero. Una petición que empezó ayer no vuelve atrás el día */
   private async today(day: string): Promise<void> {
-    if ((await this.ctx.storage.get<string>('day')) === day) return
+    const current = await this.ctx.storage.get<string>('day')
+    if (current && current >= day) return
     await this.ctx.storage.deleteAll()
     await this.ctx.storage.put('day', day)
   }
@@ -118,6 +130,8 @@ export class UsageCounter extends DurableObject {
   /** Devuelve la pregunta si al final no se pudo responder */
   async refund(day: string, visitor: string, limits: Limits): Promise<Usage> {
     const usage = await this.read(day, visitor, limits)
+    // La pregunta era de ayer: los contadores de hoy no la incluyen
+    if ((await this.ctx.storage.get<string>('day')) !== day) return usage
     usage.user.used = Math.max(0, usage.user.used - 1)
     usage.global.used = Math.max(0, usage.global.used - 1)
     await this.ctx.storage.put({ [`u:${visitor}`]: usage.user.used, global: usage.global.used })

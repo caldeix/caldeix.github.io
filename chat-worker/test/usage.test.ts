@@ -22,6 +22,25 @@ describe('día de uso', () => {
     expect(nextReset(new Date('2026-12-17T20:00:00Z'))).toBe('2026-12-18T08:00:00.000Z')
   })
 
+  it.each([
+    ['antes de adelantar la hora', '2027-03-14T09:00:00Z', '2027-03-15T07:00:00.000Z'],
+    ['después de adelantarla', '2027-03-14T11:00:00Z', '2027-03-15T07:00:00.000Z'],
+    ['antes de atrasar la hora', '2026-11-01T08:00:00Z', '2026-11-02T08:00:00.000Z'],
+    ['después de atrasarla', '2026-11-01T11:00:00Z', '2026-11-02T08:00:00.000Z'],
+  ])('acierta el reinicio el día del cambio de hora, %s', (_name, now, reset) => {
+    expect(nextReset(new Date(now))).toBe(reset)
+  })
+
+  it('una devolución de ayer no toca los contadores de hoy', async () => {
+    const { counter } = createCounter()
+    await counter.consume('2026-12-17', 'ana', limits)
+    for (const visitor of ['ana', 'luis']) await counter.consume('2026-12-18', visitor, limits)
+    await counter.refund('2026-12-17', 'ana', limits)
+    const usage = await counter.snapshot('2026-12-18', 'ana', limits)
+    expect(usage.user.used).toBe(1)
+    expect(usage.global.used).toBe(2)
+  })
+
   it('empieza de cero al cambiar de día', async () => {
     const { counter } = createCounter()
     await counter.consume('2026-12-17', 'ana', limits)
