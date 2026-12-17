@@ -15,6 +15,8 @@ type Message = {
   text: string
   /** Aviso de la propia web (error, límite…): se muestra pero no se envía a la IA */
   local?: boolean
+  /** No ha habido respuesta: se ofrece volver a intentarlo con la misma pregunta */
+  retry?: boolean
 }
 
 type Counter = { used: number; limit: number }
@@ -138,7 +140,8 @@ async function ask(): Promise<Omit<Message, 'id'>> {
     const data = (await response.json().catch(() => ({}))) as ChatResponse
     if (data.usage) usage.value = data.usage
     if (response.status === 429) {
-      return { role: 'assistant', text: limitMessage(data.error), local: true }
+      const retry = data.error === 'rate_limit'
+      return { role: 'assistant', text: limitMessage(data.error), local: true, retry }
     }
     if (!response.ok || !data.reply) throw new Error(`HTTP ${response.status}`)
     return { role: 'assistant', text: data.reply }
@@ -173,6 +176,19 @@ async function send(text = draft.value) {
 
   messages.value.push({ id: nextId++, role: 'user', text: question })
   draft.value = ''
+  await answer()
+}
+
+/** Quita el aviso de error y vuelve a pedir la respuesta a la última pregunta */
+function retry() {
+  if (typing.value) return
+  messages.value.pop()
+  input.value?.focus()
+  answer()
+}
+
+/** Pide la respuesta a lo último que se ha preguntado y la añade a la conversación */
+async function answer() {
   typing.value = true
   scrollToEnd()
 
@@ -181,7 +197,13 @@ async function send(text = draft.value) {
     reply = { id: nextId++, ...(await ask()) }
   } catch (error) {
     console.warn('Chat sin respuesta:', error)
-    reply = { id: nextId++, role: 'assistant', text: t('chat.errors.unavailable'), local: true }
+    reply = {
+      id: nextId++,
+      role: 'assistant',
+      text: t('chat.errors.unavailable'),
+      local: true,
+      retry: true,
+    }
   }
   typing.value = false
   messages.value.push(reply)
@@ -342,7 +364,7 @@ onBeforeUnmount(() => {
             :aria-label="t('chat.log')"
           >
             <li
-              v-for="message in messages"
+              v-for="(message, index) in messages"
               :key="message.id"
               class="flex items-end gap-2 first:mt-auto"
               :class="message.role === 'user' ? 'justify-end' : 'justify-start'"
@@ -365,6 +387,14 @@ onBeforeUnmount(() => {
                   {{ message.role === 'user' ? t('chat.you') : t('chat.assistantName') }}:
                 </span>
                 {{ message.text }}
+                <button
+                  v-if="message.retry && index === messages.length - 1"
+                  type="button"
+                  class="mt-1 block min-h-6 cursor-pointer rounded-sm border-0 bg-transparent p-0 font-text text-sm font-bold text-blue-600 transition hover:text-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400"
+                  @click="retry"
+                >
+                  {{ t('chat.retry') }}
+                </button>
               </p>
             </li>
 
