@@ -347,7 +347,7 @@ onBeforeUnmount(() => {
                 {{ t('chat.title') }}
               </h2>
               <p
-                class="m-0 flex min-w-0 items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400"
+                class="m-0 flex min-w-0 items-center gap-1.5 text-xs text-gray-600 dark:text-gray-400"
               >
                 <span class="size-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
                 <span class="truncate">{{ t('chat.subtitle') }}</span>
@@ -388,7 +388,7 @@ onBeforeUnmount(() => {
                   class="m-0 max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed wrap-anywhere whitespace-pre-line"
                   :class="
                     message.role === 'user'
-                      ? 'rounded-br-sm bg-blue-500 text-white'
+                      ? 'rounded-br-sm bg-blue-600 text-white'
                       : 'rounded-bl-sm bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-white'
                   "
                 >
@@ -454,7 +454,7 @@ onBeforeUnmount(() => {
           <!-- Uso de hoy: preguntas de este visitante y del chat entero -->
           <p
             v-if="usage"
-            class="m-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-gray-200 px-5 py-2 text-xs text-gray-500 tabular-nums dark:border-gray-700 dark:text-gray-400 [@media(max-height:480px)]:hidden"
+            class="m-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-gray-200 px-5 py-2 text-xs text-gray-600 tabular-nums dark:border-gray-700 dark:text-gray-400 [@media(max-height:480px)]:hidden"
           >
             <span
               :class="{
@@ -475,7 +475,7 @@ onBeforeUnmount(() => {
 
           <!-- Aviso de privacidad: lo importante a la vista y el resto al desplegarlo -->
           <details
-            class="border-t border-gray-200 px-5 py-2 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400"
+            class="border-t border-gray-200 px-5 py-2 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-400"
           >
             <summary
               class="min-h-6 cursor-pointer content-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -524,7 +524,7 @@ onBeforeUnmount(() => {
           />
           <button
             type="submit"
-            class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-blue-500 text-white transition hover:bg-blue-600 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 motion-reduce:hover:translate-y-0"
+            class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-blue-600 text-white transition hover:bg-blue-700 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 motion-reduce:hover:translate-y-0"
             :aria-label="t('chat.send')"
           >
             <IconSend />

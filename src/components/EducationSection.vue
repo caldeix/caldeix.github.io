@@ -91,7 +91,7 @@ function onDialogClick(event: MouseEvent) {
             <p class="m-0 font-text text-sm font-medium text-blue-600 dark:text-blue-400">
               {{ t(`education.degrees.${degree.id}.level`) }}
               <!-- El centro en su propia línea, para que las tres tarjetas queden alineadas -->
-              <span class="block font-normal text-gray-500 dark:text-gray-400">
+              <span class="block font-normal text-gray-600 dark:text-gray-400">
                 {{ t(`education.degrees.${degree.id}.school`) }}
               </span>
             </p>
@@ -100,7 +100,7 @@ function onDialogClick(event: MouseEvent) {
             >
               {{ t(`education.degrees.${degree.id}.description`) }}
             </p>
-            <p class="m-0 mt-auto font-text text-xs text-gray-500 dark:text-gray-400">
+            <p class="m-0 mt-auto font-text text-xs text-gray-600 dark:text-gray-400">
               {{ t(`education.degrees.${degree.id}.source`) }}
               <template v-if="degree.inProgress">
                 <br />
@@ -125,7 +125,7 @@ function onDialogClick(event: MouseEvent) {
             <p class="m-0 font-text text-base leading-snug font-bold text-gray-800 dark:text-white">
               {{ certificationTitle(certification) }}
             </p>
-            <p class="m-0 font-text text-sm text-gray-500 dark:text-gray-400">
+            <p class="m-0 font-text text-sm text-gray-600 dark:text-gray-400">
               {{ t(`education.certifications.${certification.id}.issuer`) }} ·
               <time :datetime="certification.date">{{ formatMonth(certification.date) }}</time>
             </p>

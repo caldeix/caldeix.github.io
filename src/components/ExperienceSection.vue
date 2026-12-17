@@ -165,7 +165,7 @@ function hidden(job: Job): boolean {
               >
                 {{ t('experience.current') }}
               </span>
-              <p class="m-0 w-full font-text text-sm text-gray-500 dark:text-gray-400">
+              <p class="m-0 w-full font-text text-sm text-gray-600 dark:text-gray-400">
                 {{ duration(job) }}
               </p>
             </div>
@@ -192,20 +192,20 @@ function hidden(job: Job): boolean {
                   <span
                     v-for="badge in job.badges"
                     :key="badge"
-                    class="inline-flex h-6 items-center rounded-full bg-blue-500 px-3 font-text text-sm font-bold text-white"
+                    class="inline-flex h-6 items-center rounded-full bg-blue-600 px-3 font-text text-sm font-bold text-white"
                   >
                     {{ t(`experience.badges.${badge}`) }}
                   </span>
                 </div>
                 <p class="m-0 font-text text-base font-medium text-blue-600 dark:text-blue-400">
                   {{ t(`experience.items.${job.id}.company`) }}
-                  <span class="font-normal text-gray-500 dark:text-gray-400">
+                  <span class="font-normal text-gray-600 dark:text-gray-400">
                     · {{ t(`experience.items.${job.id}.type`) }}
                   </span>
                 </p>
                 <p
                   v-if="job.hasPlace"
-                  class="m-0 font-text text-sm text-gray-500 dark:text-gray-400"
+                  class="m-0 font-text text-sm text-gray-600 dark:text-gray-400"
                 >
                   {{ t(`experience.items.${job.id}.place`) }}
                 </p>

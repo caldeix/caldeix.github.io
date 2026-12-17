@@ -245,7 +245,12 @@ onBeforeUnmount(() => {
           <IconPlay v-if="paused" />
           <IconPause v-else />
         </button>
-        <button type="button" :class="iconButton" :aria-label="t('skills.next')" @click="move(PAGE)">
+        <button
+          type="button"
+          :class="iconButton"
+          :aria-label="t('skills.next')"
+          @click="move(PAGE)"
+        >
           <IconChevronRight />
         </button>
       </div>

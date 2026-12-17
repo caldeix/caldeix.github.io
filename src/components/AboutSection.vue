@@ -58,9 +58,7 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
     id="sobre-mi"
     class="flex items-start pt-8 pb-12 sm:min-h-[calc(100svh-4rem)] sm:items-center sm:py-16"
   >
-    <div
-      class="relative container mx-auto grid items-center gap-8 px-4 lg:grid-cols-2 lg:gap-12"
-    >
+    <div class="relative container mx-auto grid items-center gap-8 px-4 lg:grid-cols-2 lg:gap-12">
       <!-- Retrato a lápiz recortado por la silueta, sin fondo, en un óvalo.
            Cada imagen es solo una máscara y el color lo pone el modo: en claro el trazo
            en oscuro; en oscuro, en positivo en blanco (como tiza sobre pizarra).
