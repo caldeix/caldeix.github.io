@@ -19,7 +19,7 @@ export interface Tech {
 }
 
 export interface Project {
-  id: 'twoBudget' | 'danaRadar' | 'speech2text'
+  id: 'taskwave' | 'twoBudget' | 'danaRadar' | 'speech2text'
   name: string
   /** Captura de la web (src/assets/proyectos) */
   image: string
@@ -31,6 +31,19 @@ export interface Project {
 const tech = (name: string, path: string): Tech => ({ name, logo: asset(path) })
 
 export const projects: Project[] = [
+  {
+    id: 'taskwave',
+    name: 'TaskWave',
+    image: asset('/proyectos/taskwave.webp'),
+    web: 'https://caldeix.github.io/taskwave/',
+    repo: 'https://github.com/caldeix/taskwave',
+    tech: [
+      tech('Vue', '/skills/vue.svg'),
+      tech('TypeScript', '/skills/typescript.svg'),
+      tech('Tailwind CSS', '/skills/tailwindcss.svg'),
+      tech('Firebase', '/skills/firebase.svg'),
+    ],
+  },
   {
     id: 'twoBudget',
     name: '2Budget',

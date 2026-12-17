@@ -20,8 +20,8 @@ const linkClass =
     <div class="container mx-auto flex flex-col gap-10 px-4">
       <h2 id="proyectos-titulo" :class="sectionTitle">{{ t('projects.title') }}</h2>
 
-      <ul class="m-0 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
-        <!-- Tres proyectos -->
+      <ul class="m-0 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2">
+        <!-- Proyectos, de dos en dos -->
         <li
           v-for="project in projects"
           :key="project.id"
@@ -51,7 +51,7 @@ const linkClass =
               <h3 class="m-0 font-text text-xl font-bold text-gray-800 dark:text-white">
                 {{ project.name }}
               </h3>
-              <!-- Altura mínima de 2 líneas: así los puntos de las tres tarjetas empiezan a la misma altura -->
+              <!-- Altura mínima de 2 líneas: así los puntos de las tarjetas de una fila empiezan a la misma altura -->
               <p
                 class="m-0 font-text text-sm font-medium text-blue-600 md:min-h-[2lh] dark:text-blue-400"
               >
@@ -67,7 +67,7 @@ const linkClass =
 
             <!-- Las tecnologías van al pie (mt-auto), justo encima de los enlaces, y reservan
                  el alto de dos filas de etiquetas,
-                 para que queden a la misma altura en las tres tarjetas -->
+                 para que queden a la misma altura en las tarjetas de una fila -->
             <ul
               class="m-0 mt-auto flex list-none flex-wrap content-start gap-2 p-0 md:min-h-16"
               :aria-label="t('projects.technologies')"
@@ -97,9 +97,9 @@ const linkClass =
           </div>
         </li>
 
-        <!-- Cuarta tarjeta, en horizontal debajo de las tres: enlace a la página de links -->
+        <!-- Última tarjeta, en horizontal debajo de los proyectos: enlace a la página de links -->
         <li
-          class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between md:col-span-2 lg:col-span-3"
+          class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between md:col-span-2"
           :class="filledCard"
         >
           <div class="flex flex-col gap-1">

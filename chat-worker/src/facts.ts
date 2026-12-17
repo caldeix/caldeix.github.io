@@ -69,6 +69,13 @@ export const certificationDates: Record<string, string> = {
 /** Enlaces y tecnologías de cada proyecto (src/data/projects.ts) */
 export const projects: { id: string; name: string; web: string; repo: string; tech: string[] }[] = [
   {
+    id: 'taskwave',
+    name: 'TaskWave',
+    web: 'https://caldeix.github.io/taskwave/',
+    repo: 'https://github.com/caldeix/taskwave',
+    tech: ['Vue', 'TypeScript', 'Tailwind CSS', 'Firebase'],
+  },
+  {
     id: 'twoBudget',
     name: '2Budget',
     web: 'https://caldeix.github.io/2budget/',

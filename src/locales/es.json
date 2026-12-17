@@ -264,6 +264,14 @@
     "screenshot": "Captura de {name}",
     "technologies": "Tecnologías",
     "items": {
+      "taskwave": {
+        "tagline": "Tareas personales en calendario y kanban, con cronómetro y registro de horas al estilo Jira.",
+        "highlights": [
+          "Calendario, kanban, lista y backlog, con subtareas, vínculos, tareas recurrentes y estadísticas de en qué se va el tiempo.",
+          "Una API en la propia página permite que Claude cree, busque y cierre tareas cuando se le pide en el chat.",
+          "PWA instalable que abre sin conexión y sin servidor propio: los datos están en Firebase y las reglas de Firestore hacen que cada usuario solo acceda a los suyos."
+        ]
+      },
       "twoBudget": {
         "tagline": "Las finanzas de casa, en pareja o por tu cuenta, cifradas de extremo a extremo.",
         "highlights": [
