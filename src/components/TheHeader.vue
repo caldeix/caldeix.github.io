@@ -11,7 +11,7 @@ import IconSun from './icons/IconSun.vue'
 
 const { t } = useI18n()
 
-// Por ahora solo existe la sección de skills; el resto de enlaces solo cambian el hash
+// Secciones de la página, en el orden del menú
 const links = [
   { key: 'skills', id: 'skills' },
   { key: 'experience', id: 'experiencia' },
