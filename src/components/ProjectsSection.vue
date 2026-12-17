@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { LINKS_URL, projects } from '@/data/projects'
+import { contact } from '@/data/portfolio'
+import { projects } from '@/data/projects'
 import { filledCard, primaryButton, sectionTitle } from '@/ds'
 import IconExternal from './icons/IconExternal.vue'
 import IconGithub from './icons/IconGithub.vue'
@@ -113,7 +114,7 @@ const linkClass =
             </p>
           </div>
           <a
-            :href="LINKS_URL"
+            :href="contact.links"
             target="_blank"
             rel="noopener noreferrer"
             class="shrink-0"

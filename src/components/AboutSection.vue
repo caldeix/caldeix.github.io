@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import retratoClaroUrl from '@/assets/retrato-claro.webp'
 import retratoOscuroUrl from '@/assets/retrato-oscuro.webp'
+import { contact, yearsWorking } from '@/data/portfolio'
 import { gradientText, iconButton, primaryButton } from '@/ds'
 import TypingRotator from './TypingRotator.vue'
 import IconDownload from './icons/IconDownload.vue'
@@ -15,11 +16,10 @@ const { t, tm, rt } = useI18n()
 
 const phrases = computed(() => (tm('about.phrases') as string[]).map((phrase) => rt(phrase)))
 
-// Años trabajando como desarrollador: se calcula solo, desde 2019 (2026 → +7, 2027 → +8)
-const yearsWorking = new Date().getFullYear() - 2019
+const years = yearsWorking()
 
-const PHONE = '+34682704197'
-const EMAIL = 'caldeiro.tech@pm.me'
+const PHONE = contact.phone.replaceAll(' ', '')
+const EMAIL = contact.email
 
 // El PDF se deja en public/assets/cv.pdf y se sirve tal cual en /assets/cv.pdf
 const cvUrl = `${import.meta.env.BASE_URL}assets/cv.pdf`
@@ -93,7 +93,7 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
         <div
           class="flex flex-col gap-4 font-text text-base leading-relaxed text-justify hyphens-auto sm:text-left sm:text-lg sm:hyphens-manual"
         >
-          <p class="m-0">{{ t('about.description', { years: yearsWorking }) }}</p>
+          <p class="m-0">{{ t('about.description', { years }) }}</p>
           <p class="m-0">
             <strong class="font-bold">{{ t('about.objective.label') }}</strong>
             {{ t('about.objective.text') }}
@@ -108,7 +108,7 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
           >
             <li>
               <a
-                href="https://github.com/caldeix"
+                :href="contact.github"
                 target="_blank"
                 rel="noopener noreferrer"
                 :aria-label="t('about.contact.github')"
@@ -119,7 +119,7 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
             </li>
             <li>
               <a
-                href="https://www.linkedin.com/in/caldeiro-luism/"
+                :href="contact.linkedin"
                 target="_blank"
                 rel="noopener noreferrer"
                 :aria-label="t('about.contact.linkedin')"

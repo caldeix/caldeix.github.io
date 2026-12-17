@@ -41,6 +41,34 @@ jobs:
         with:
           path: dist
 
+  # El Worker del chat se publica a mano, pero aquí se comprueba que sigue bien: usa los textos y
+  # los datos de la web. Si falla, avisa sin impedir que se publique la web.
+  worker:
+    name: Comprobar el Worker del chat
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: chat-worker
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: chat-worker/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Comprobar tipos
+        run: npm run type-check
+
+      - name: Pasar los tests
+        run: npm test
+
   deploy:
     name: Publicar
     needs: build

@@ -1,8 +1,10 @@
 // Tecnologías del anillo de la sección «Skills».
 // Los logos son los oficiales y están en src/assets/skills/ (Devicon, Simple Icons
-// o el icono de la propia aplicación). Los nombres propios van aquí; los textos que
-// se traducen (etiquetas, «Agentes IA» y «APIs REST») salen de src/locales/*.json.
+// o el icono de la propia aplicación). Los nombres y el orden están en portfolio.ts; los textos
+// que se traducen (etiquetas, «Agentes IA» y «APIs REST») salen de src/locales/*.json.
 // Los iconos de LLM, Agentes IA y APIs REST son propios: no son marcas.
+
+import { skillNames, type SkillId } from './portfolio'
 
 const logoFiles = import.meta.glob<string>('@/assets/skills/*.{svg,webp}', {
   eager: true,
@@ -37,7 +39,7 @@ export type SkillTag =
   | 'management'
 
 export interface Skill {
-  id: string
+  id: SkillId
   /** Nombre propio; si no hay, se usa la traducción `skills.names.<id>` */
   name?: string
   /** Uno o dos logos (Apidog y Postman comparten casilla) */
@@ -45,52 +47,47 @@ export interface Skill {
   tag: SkillTag
 }
 
-/** Orden del anillo: lenguajes, frameworks y herramientas, bases de datos y testing */
-export const skills: Skill[] = [
-  { id: 'php', name: 'PHP', logos: [logo('php.svg')], tag: 'backend' },
-  { id: 'css', name: 'CSS', logos: [logo('css.svg')], tag: 'frontend' },
-  { id: 'javascript', name: 'JavaScript', logos: [logo('javascript.svg')], tag: 'frontend' },
-  { id: 'typescript', name: 'TypeScript', logos: [logo('typescript.svg')], tag: 'frontend' },
-  { id: 'java', name: 'Java', logos: [logo('java.svg')], tag: 'backend' },
-  { id: 'python', name: 'Python', logos: [logo('python.svg')], tag: 'backendAi' },
-  { id: 'vue', name: 'Vue', logos: [logo('vue.svg')], tag: 'frontend' },
-  { id: 'laravel', name: 'Laravel', logos: [logo('laravel.svg')], tag: 'backend' },
-  { id: 'nextjs', name: 'Next.js', logos: [logo('nextjs.svg')], tag: 'frontend' },
-  { id: 'tailwindcss', name: 'Tailwind CSS', logos: [logo('tailwindcss.svg')], tag: 'frontend' },
-  { id: 'flask', name: 'Flask', logos: [logo('flask.svg')], tag: 'backend' },
-  { id: 'restApi', logos: [logo('rest-api.svg')], tag: 'backend' },
-  { id: 'vscode', name: 'VS Code', logos: [logo('vscode.svg')], tag: 'ide' },
-  { id: 'claude', name: 'Claude', logos: [logo('claude.svg')], tag: 'ai' },
-  { id: 'mcp', name: 'MCP', logos: [logo('mcp.svg')], tag: 'ai' },
-  { id: 'agents', logos: [logo('agents.svg')], tag: 'ai' },
-  { id: 'openai', name: 'OpenAI', logos: [logo('openai.svg')], tag: 'ai' },
-  { id: 'ollama', name: 'Ollama', logos: [logo('ollama.svg')], tag: 'localAi' },
-  { id: 'llm', name: 'LLM', logos: [logo('llm.svg')], tag: 'ai' },
-  { id: 'windows', name: 'Windows', logos: [logo('windows.svg')], tag: 'os' },
-  { id: 'linux', name: 'Linux', logos: [logo('linux.svg')], tag: 'os' },
-  {
-    id: 'apidogPostman',
-    name: 'Apidog / Postman',
-    logos: [logo('apidog.webp'), logo('postman.svg')],
-    tag: 'apiTesting',
-  },
-  { id: 'workbench', name: 'Workbench', logos: [logo('workbench.webp')], tag: 'dbClient' },
-  { id: 'dbeaver', name: 'DBeaver', logos: [logo('dbeaver.svg')], tag: 'dbClient' },
-  { id: 'bash', name: 'Bash', logos: [logo('bash.svg')], tag: 'scripting' },
-  { id: 'mysql', name: 'MySQL', logos: [logo('mysql.svg')], tag: 'sql' },
-  { id: 'postgresql', name: 'PostgreSQL', logos: [logo('postgresql.svg')], tag: 'sql' },
-  { id: 'firebase', name: 'Firebase', logos: [logo('firebase.svg')], tag: 'nosql' },
-  { id: 'docker', name: 'Docker', logos: [logo('docker.svg')], tag: 'devops' },
-  { id: 'git', name: 'Git', logos: [logo('git.svg')], tag: 'versionControl' },
-  { id: 'github', name: 'GitHub', logos: [logo('github.svg')], tag: 'devops' },
-  {
-    id: 'githubActions',
-    name: 'GitHub Actions',
-    logos: [logo('githubactions.svg')],
-    tag: 'devops',
-  },
-  { id: 'markdown', name: 'Markdown', logos: [logo('markdown.svg')], tag: 'docs' },
-  { id: 'json', name: 'JSON', logos: [logo('json.svg')], tag: 'data' },
-  { id: 'winscp', name: 'WinSCP', logos: [logo('winscp.webp')], tag: 'transfer' },
-  { id: 'jira', name: 'Jira', logos: [logo('jira.svg')], tag: 'management' },
-]
+const visuals: Record<SkillId, Pick<Skill, 'logos' | 'tag'>> = {
+  php: { logos: [logo('php.svg')], tag: 'backend' },
+  css: { logos: [logo('css.svg')], tag: 'frontend' },
+  javascript: { logos: [logo('javascript.svg')], tag: 'frontend' },
+  typescript: { logos: [logo('typescript.svg')], tag: 'frontend' },
+  java: { logos: [logo('java.svg')], tag: 'backend' },
+  python: { logos: [logo('python.svg')], tag: 'backendAi' },
+  vue: { logos: [logo('vue.svg')], tag: 'frontend' },
+  laravel: { logos: [logo('laravel.svg')], tag: 'backend' },
+  nextjs: { logos: [logo('nextjs.svg')], tag: 'frontend' },
+  tailwindcss: { logos: [logo('tailwindcss.svg')], tag: 'frontend' },
+  flask: { logos: [logo('flask.svg')], tag: 'backend' },
+  restApi: { logos: [logo('rest-api.svg')], tag: 'backend' },
+  vscode: { logos: [logo('vscode.svg')], tag: 'ide' },
+  claude: { logos: [logo('claude.svg')], tag: 'ai' },
+  mcp: { logos: [logo('mcp.svg')], tag: 'ai' },
+  agents: { logos: [logo('agents.svg')], tag: 'ai' },
+  openai: { logos: [logo('openai.svg')], tag: 'ai' },
+  ollama: { logos: [logo('ollama.svg')], tag: 'localAi' },
+  llm: { logos: [logo('llm.svg')], tag: 'ai' },
+  windows: { logos: [logo('windows.svg')], tag: 'os' },
+  linux: { logos: [logo('linux.svg')], tag: 'os' },
+  apidogPostman: { logos: [logo('apidog.webp'), logo('postman.svg')], tag: 'apiTesting' },
+  workbench: { logos: [logo('workbench.webp')], tag: 'dbClient' },
+  dbeaver: { logos: [logo('dbeaver.svg')], tag: 'dbClient' },
+  bash: { logos: [logo('bash.svg')], tag: 'scripting' },
+  mysql: { logos: [logo('mysql.svg')], tag: 'sql' },
+  postgresql: { logos: [logo('postgresql.svg')], tag: 'sql' },
+  firebase: { logos: [logo('firebase.svg')], tag: 'nosql' },
+  docker: { logos: [logo('docker.svg')], tag: 'devops' },
+  git: { logos: [logo('git.svg')], tag: 'versionControl' },
+  github: { logos: [logo('github.svg')], tag: 'devops' },
+  githubActions: { logos: [logo('githubactions.svg')], tag: 'devops' },
+  markdown: { logos: [logo('markdown.svg')], tag: 'docs' },
+  json: { logos: [logo('json.svg')], tag: 'data' },
+  winscp: { logos: [logo('winscp.webp')], tag: 'transfer' },
+  jira: { logos: [logo('jira.svg')], tag: 'management' },
+}
+
+export const skills: Skill[] = (Object.keys(skillNames) as SkillId[]).map((id) => ({
+  id,
+  name: skillNames[id] ?? undefined,
+  ...visuals[id],
+}))

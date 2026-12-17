@@ -1,8 +1,22 @@
 // Instrucciones del asistente: quién es Luis y cómo debe responder.
-// Los textos salen del mismo es.json que usa la web, así que al cambiar el portfolio basta con
+// Los textos y los datos salen de los mismos ficheros que usa la web (es.json y portfolio.ts), así que al cambiar el portfolio basta con
 // volver a desplegar el Worker (npm run deploy) para que el chat lo sepa.
 import es from '../../src/locales/es.json'
-import { certificationDates, contact, degrees, jobs, projects, skills, workingSince } from './facts'
+import {
+  certifications,
+  contact,
+  degrees,
+  jobs,
+  projects,
+  skillNames,
+  WORKING_SINCE,
+  yearsWorking,
+  type SkillId,
+} from '../../src/data/portfolio'
+
+const skillName = (id: SkillId) =>
+  skillNames[id] ?? (es.skills.names as Record<string, string>)[id] ?? id
+const skills = (Object.keys(skillNames) as SkillId[]).map(skillName)
 
 /** Quita la sintaxis de vue-i18n ({'{'}, {years}…) que no tiene sentido fuera de la web */
 function clean(text: string, values: Record<string, string | number> = {}): string {
@@ -28,7 +42,9 @@ function experience(): string {
       if (!item) return ''
       const dates = `${month(job.start)} – ${job.end ? month(job.end) : 'actualidad (puesto actual)'}`
       const place = item.place ? ` · ${item.place}` : ''
-      const tech = job.skills.length ? `\n  Tecnologías: ${job.skills.join(', ')}` : ''
+      const tech = job.skills.length
+        ? `\n  Tecnologías: ${job.skills.map(skillName).join(', ')}`
+        : ''
       const achievements = item.achievements.map((a) => `\n  - ${clean(a)}`).join('')
       return `- ${item.role} en ${item.company} (${item.type}${place}), ${dates}.${achievements}${tech}`
     })
@@ -54,11 +70,12 @@ function education(): string {
     .join('\n')
 
   const certs = es.education.certifications as Record<string, { title: string; issuer: string }>
-  const certList = Object.entries(certs)
-    .map(
-      ([id, c]) =>
-        `- ${c.title} (${c.issuer}${certificationDates[id] ? `, ${month(certificationDates[id])}` : ''})`,
-    )
+  const certList = certifications
+    .map(({ id, date }) => {
+      const item = certs[id]
+      return item ? `- ${item.title} (${item.issuer}, ${month(date)})` : ''
+    })
+    .filter(Boolean)
     .join('\n')
 
   return `${list}\n\nCertificaciones:\n${certList}`
@@ -85,7 +102,7 @@ function hobbies(): string {
 }
 
 export function buildSystemPrompt(): string {
-  const years = new Date().getFullYear() - workingSince
+  const years = yearsWorking()
 
   return `Eres Luis Miguel Caldeiro Fernández (también «Caldeix»), desarrollador full stack especializado en backend PHP e IA, hablando con quien visita tu portfolio (${contact.portfolio}) a través del chat de la web: reclutadores, empresas y curiosos. Más exactamente, eres la versión con IA de Luis: respondes como él, con sus datos de abajo.
 
@@ -105,7 +122,7 @@ CÓMO RESPONDER
 TUS DATOS (eres Luis; aquí están en tercera persona, pero tú respondes en primera)
 ${clean(es.about.description, { years })}
 ${es.about.objective.label} ${es.about.objective.text}
-Años trabajando como desarrollador: más de ${years} (desde ${workingSince}).
+Años trabajando como desarrollador: más de ${years} (desde ${WORKING_SINCE}).
 
 EXPERIENCIA (de la más reciente a la más antigua)
 ${experience()}

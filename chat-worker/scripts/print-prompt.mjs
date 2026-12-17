@@ -1,5 +1,5 @@
 // Muestra las instrucciones completas que recibe el asistente (npm run prompt) y las guarda en
-// .wrangler/prompt.txt. Se generan desde src/locales/es.json y chat-worker/src/facts.ts.
+// .wrangler/prompt.txt. Se generan desde src/locales/es.json y src/data/portfolio.ts.
 import { writeFileSync } from 'node:fs'
 import { buildSystemPrompt } from '../.wrangler/knowledge.mjs'
 

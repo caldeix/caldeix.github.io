@@ -1,6 +1,7 @@
-// Proyectos de la sección «Proyectos» (sacados de LinkedIn y de los README de GitHub).
-// Aquí van los enlaces, la captura y las tecnologías; los textos salen de
-// src/locales/*.json → projects.items.<id>.
+// Proyectos de la sección «Proyectos»: a los datos de portfolio.ts se les añade la captura y los
+// logos. Los textos salen de src/locales/*.json → projects.items.<id>.
+
+import { projects as projectList, type ProjectId, type TechName } from './portfolio'
 
 const files = import.meta.glob<string>(
   ['@/assets/proyectos/*.webp', '@/assets/tech/*.svg', '@/assets/skills/*.svg'],
@@ -13,75 +14,39 @@ function asset(path: string): string {
   return url
 }
 
-export interface Tech {
-  name: string
-  logo: string
-}
-
 export interface Project {
-  id: 'taskwave' | 'twoBudget' | 'danaRadar' | 'speech2text'
+  id: ProjectId
   name: string
   /** Captura de la web (src/assets/proyectos) */
   image: string
   web: string
   repo: string
-  tech: Tech[]
+  tech: { name: TechName; logo: string }[]
 }
 
-const tech = (name: string, path: string): Tech => ({ name, logo: asset(path) })
+const images: Record<ProjectId, string> = {
+  taskwave: asset('/proyectos/taskwave.webp'),
+  twoBudget: asset('/proyectos/2budget.webp'),
+  danaRadar: asset('/proyectos/dana-radar.webp'),
+  speech2text: asset('/proyectos/speech2text.webp'),
+}
 
-export const projects: Project[] = [
-  {
-    id: 'taskwave',
-    name: 'TaskWave',
-    image: asset('/proyectos/taskwave.webp'),
-    web: 'https://caldeix.github.io/taskwave/',
-    repo: 'https://github.com/caldeix/taskwave',
-    tech: [
-      tech('Vue', '/skills/vue.svg'),
-      tech('TypeScript', '/skills/typescript.svg'),
-      tech('Tailwind CSS', '/skills/tailwindcss.svg'),
-      tech('Firebase', '/skills/firebase.svg'),
-    ],
-  },
-  {
-    id: 'twoBudget',
-    name: '2Budget',
-    image: asset('/proyectos/2budget.webp'),
-    web: 'https://caldeix.github.io/2budget/',
-    repo: 'https://github.com/caldeix/2budget',
-    tech: [
-      tech('Next.js', '/skills/nextjs.svg'),
-      tech('TypeScript', '/skills/typescript.svg'),
-      tech('Tailwind CSS', '/skills/tailwindcss.svg'),
-      tech('Firebase', '/skills/firebase.svg'),
-    ],
-  },
-  {
-    id: 'danaRadar',
-    name: 'DANA Radar',
-    image: asset('/proyectos/dana-radar.webp'),
-    web: 'https://caldeix.github.io/dana-radar/',
-    repo: 'https://github.com/caldeix/dana-radar',
-    tech: [
-      tech('Python', '/skills/python.svg'),
-      tech('JavaScript', '/skills/javascript.svg'),
-      tech('Leaflet', '/tech/leaflet.svg'),
-      tech('GitHub Actions', '/skills/githubactions.svg'),
-    ],
-  },
-  {
-    id: 'speech2text',
-    name: 'Simple Speech2Text',
-    image: asset('/proyectos/speech2text.webp'),
-    web: 'https://caldeix.github.io/simple-speech2-text-translator/',
-    repo: 'https://github.com/caldeix/simple-speech2-text-translator',
-    tech: [
-      tech('JavaScript', '/skills/javascript.svg'),
-      tech('HTML5', '/tech/html5.svg'),
-      tech('IA de Chrome', '/tech/chrome.svg'),
-    ],
-  },
-]
+const logos: Record<TechName, string> = {
+  Vue: asset('/skills/vue.svg'),
+  TypeScript: asset('/skills/typescript.svg'),
+  'Tailwind CSS': asset('/skills/tailwindcss.svg'),
+  Firebase: asset('/skills/firebase.svg'),
+  'Next.js': asset('/skills/nextjs.svg'),
+  Python: asset('/skills/python.svg'),
+  JavaScript: asset('/skills/javascript.svg'),
+  Leaflet: asset('/tech/leaflet.svg'),
+  'GitHub Actions': asset('/skills/githubactions.svg'),
+  HTML5: asset('/tech/html5.svg'),
+  'IA de Chrome': asset('/tech/chrome.svg'),
+}
 
-export const LINKS_URL = 'https://caldeix.github.io/links/'
+export const projects: Project[] = projectList.map((project) => ({
+  ...project,
+  image: images[project.id],
+  tech: project.tech.map((name) => ({ name, logo: logos[name] })),
+}))

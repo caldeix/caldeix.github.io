@@ -1,81 +1,36 @@
-// Puestos de la sección «Experiencia», del más reciente al más antiguo (sacados de LinkedIn).
-// Aquí van las fechas y las tecnologías (ids del anillo de Skills); los textos
-// (cargo, empresa, tipo, lugar y logros) salen de src/locales/*.json → experience.items.<id>.
+// Puestos de la sección «Experiencia»: a los datos de portfolio.ts se les añade lo que solo usa la
+// web. Los textos (cargo, empresa, tipo, lugar y logros) salen de
+// src/locales/*.json → experience.items.<id>.
 
+import { jobs as jobList } from './portfolio'
 import { skills, type Skill } from './skills'
 
-export interface Job {
-  id: 'atls' | 'clickedu' | 'foxtenn' | 'gmedia' | 'cellservice'
-  /** Mes de inicio, `AAAA-MM` */
-  start: string
-  /** Mes de fin, `AAAA-MM`; null si es el puesto actual */
-  end: string | null
+type JobId = (typeof jobList)[number]['id']
+
+interface JobExtras {
   /** Tiene lugar o modalidad en los textos */
   hasPlace: boolean
   /** Insignias junto al cargo (claves de experience.badges) */
   badges?: ('fullstack' | 'hardware')[]
+}
+
+export interface Job extends JobExtras {
+  id: JobId
+  start: string
+  end: string | null
   skills: Skill[]
 }
 
-function pick(...ids: string[]): Skill[] {
-  return ids.map((id) => {
-    const skill = skills.find((s) => s.id === id)
-    if (!skill) throw new Error(`No existe la skill «${id}»`)
-    return skill
-  })
+const extras: Record<JobId, JobExtras> = {
+  atls: { hasPlace: false, badges: ['fullstack'] },
+  clickedu: { hasPlace: true, badges: ['fullstack'] },
+  foxtenn: { hasPlace: true, badges: ['hardware'] },
+  gmedia: { hasPlace: true, badges: ['fullstack'] },
+  cellservice: { hasPlace: true, badges: ['hardware'] },
 }
 
-export const jobs: Job[] = [
-  {
-    id: 'atls',
-    start: '2021-11',
-    end: null,
-    hasPlace: false,
-    badges: ['fullstack'],
-    skills: pick(
-      'php',
-      'laravel',
-      'restApi',
-      'vue',
-      'python',
-      'openai',
-      'ollama',
-      'llm',
-      'java',
-      'mysql',
-      'git',
-    ),
-  },
-  {
-    id: 'clickedu',
-    start: '2020-03',
-    end: '2021-10',
-    hasPlace: true,
-    badges: ['fullstack'],
-    skills: pick('php', 'laravel', 'javascript', 'css', 'git', 'json'),
-  },
-  {
-    id: 'foxtenn',
-    start: '2019-07',
-    end: '2020-03',
-    hasPlace: true,
-    badges: ['hardware'],
-    skills: [],
-  },
-  {
-    id: 'gmedia',
-    start: '2018-06',
-    end: '2019-06',
-    hasPlace: true,
-    badges: ['fullstack'],
-    skills: pick('php', 'javascript', 'css'),
-  },
-  {
-    id: 'cellservice',
-    start: '2016-12',
-    end: '2017-05',
-    hasPlace: true,
-    badges: ['hardware'],
-    skills: pick('windows'),
-  },
-]
+export const jobs: Job[] = jobList.map((job) => ({
+  ...job,
+  ...extras[job.id],
+  skills: job.skills.flatMap((id) => skills.filter((skill) => skill.id === id)),
+}))
