@@ -64,6 +64,20 @@ const resetTime = computed(() =>
     : '',
 )
 
+// Al llegar la hora del reinicio, el límite deja de valer aunque el chat siga abierto
+let resetTimer: ReturnType<typeof setTimeout> | undefined
+watch(usage, (value) => {
+  clearTimeout(resetTimer)
+  if (!value || !limitReached.value) return
+  const wait = Date.parse(value.resetsAt) - Date.now()
+  resetTimer = setTimeout(expireLimit, Math.max(0, wait) + 1000)
+})
+
+function expireLimit() {
+  usage.value = null
+  loadUsage()
+}
+
 async function scrollToEnd() {
   await nextTick()
   log.value?.scrollTo({ top: log.value.scrollHeight })
@@ -138,6 +152,9 @@ async function send(text = draft.value) {
   openChat()
   input.value?.focus()
   if (!question || typing.value) return
+
+  // Con el equipo suspendido el temporizador del reinicio puede ir con retraso
+  if (limitReached.value && Date.now() >= Date.parse(usage.value!.resetsAt)) usage.value = null
 
   // Con el cupo gastado no hace falta preguntar al Worker
   if (limitReached.value) {
@@ -235,6 +252,7 @@ onBeforeUnmount(() => {
   window.visualViewport?.removeEventListener('scroll', updateViewport)
   window.removeEventListener('popstate', onPopState)
   document.documentElement.style.overflow = ''
+  clearTimeout(resetTimer)
   pending?.abort()
 })
 </script>
