@@ -332,6 +332,10 @@
       "user": "Tus preguntas hoy: {used}/{limit}",
       "global": "Total del chat hoy: {used}/{limit}"
     },
-    "assistantName": "Luis (IA)"
+    "assistantName": "Luis (IA)",
+    "privacy": {
+      "summary": "Responde una IA. No escribas datos personales.",
+      "text": "Tus mensajes pasan por Cloudflare y los responde una IA de Google (Gemini) o de Cloudflare, que los tratan según sus condiciones. Yo no guardo las conversaciones. Para contar las preguntas de cada día uso un código que no permite saber tu IP y que cambia a diario."
+    }
   }
 }

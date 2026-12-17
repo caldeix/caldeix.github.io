@@ -465,6 +465,18 @@ onBeforeUnmount(() => {
               {{ t('chat.usage.global', { used: usage.global.used, limit: usage.global.limit }) }}
             </span>
           </p>
+
+          <!-- Aviso de privacidad: lo importante a la vista y el resto al desplegarlo -->
+          <details
+            class="border-t border-gray-200 px-5 py-2 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400"
+          >
+            <summary
+              class="min-h-6 cursor-pointer content-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            >
+              {{ t('chat.privacy.summary') }}
+            </summary>
+            <p class="m-0 pt-1 leading-relaxed">{{ t('chat.privacy.text') }}</p>
+          </details>
         </section>
       </Transition>
 
