@@ -45,7 +45,8 @@ const messages = ref<Message[]>([
 ])
 const suggestions = computed(() => (tm('chat.suggestions') as string[]).map((s) => rt(s)))
 
-const open = ref(false)
+/** La página usa este valor para desactivar lo que queda detrás del chat */
+const open = defineModel<boolean>('open', { default: false })
 const draft = ref('')
 const typing = ref(false)
 const usage = ref<Usage | null>(null)
@@ -109,6 +110,8 @@ function openChat() {
 
 function closeChat() {
   open.value = false
+  // El foco vuelve a la barra; en el móvil no, porque abriría el teclado
+  if (!isMobile.value) input.value?.focus()
 }
 
 /** Mensaje para el visitante cuando se ha llegado a un límite */
@@ -311,6 +314,9 @@ onBeforeUnmount(() => {
     <div
       class="pointer-events-auto mx-auto w-full max-w-2xl"
       :class="{ 'flex min-h-0 flex-1 flex-col': fullscreen }"
+      :role="open ? 'dialog' : 'complementary'"
+      :aria-modal="open || undefined"
+      :aria-label="t('chat.title')"
     >
       <Transition
         enter-active-class="transition duration-200 ease-out motion-reduce:transition-none"
@@ -318,7 +324,7 @@ onBeforeUnmount(() => {
         leave-active-class="transition duration-150 ease-in motion-reduce:transition-none"
         leave-to-class="translate-y-4 opacity-0"
       >
-        <section
+        <div
           v-if="open"
           id="chat-panel"
           class="flex flex-col overflow-hidden bg-white dark:bg-gray-800"
@@ -327,7 +333,6 @@ onBeforeUnmount(() => {
               ? 'min-h-0 flex-1'
               : 'mb-3 max-h-[min(36rem,calc(100svh-9rem))] rounded-2xl border border-gray-200 shadow-2xl dark:border-gray-700'
           "
-          aria-labelledby="chat-title"
         >
           <header
             class="flex items-center gap-3 border-b border-gray-200 px-4 py-3 sm:px-5 dark:border-gray-700"
@@ -336,7 +341,6 @@ onBeforeUnmount(() => {
             <img :src="avatarUrl" alt="" class="size-9 shrink-0 rounded-lg sm:size-10" />
             <div class="min-w-0 flex-1">
               <h2
-                id="chat-title"
                 class="m-0 w-fit font-title text-2xl leading-tight font-semibold"
                 :class="gradientText"
               >
@@ -359,73 +363,76 @@ onBeforeUnmount(() => {
             </button>
           </header>
 
-          <ol
+          <div
             ref="log"
-            class="m-0 flex flex-1 list-none flex-col gap-4 overflow-y-auto px-5 py-4"
+            class="flex flex-1 flex-col overflow-y-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600"
             role="log"
             aria-live="polite"
             :aria-label="t('chat.log')"
+            tabindex="0"
           >
-            <li
-              v-for="(message, index) in messages"
-              :key="message.id"
-              class="flex items-end gap-2 first:mt-auto"
-              :class="message.role === 'user' ? 'justify-end' : 'justify-start'"
-            >
-              <img
-                v-if="message.role === 'assistant'"
-                :src="avatarUrl"
-                alt=""
-                class="size-7 shrink-0 rounded-md"
-              />
-              <p
-                class="m-0 max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed wrap-anywhere whitespace-pre-line"
-                :class="
-                  message.role === 'user'
-                    ? 'rounded-br-sm bg-blue-500 text-white'
-                    : 'rounded-bl-sm bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-white'
-                "
+            <ol class="m-0 mt-auto flex list-none flex-col gap-4 px-5 py-4">
+              <li
+                v-for="(message, index) in messages"
+                :key="message.id"
+                class="flex items-end gap-2"
+                :class="message.role === 'user' ? 'justify-end' : 'justify-start'"
               >
-                <span class="sr-only">
-                  {{ message.role === 'user' ? t('chat.you') : t('chat.assistantName') }}:
-                </span>
-                <template v-if="message.role === 'user'">{{ message.text }}</template>
-                <template v-for="(part, i) in linkify(message.text)" v-else :key="i">
-                  <a
-                    v-if="part.href"
-                    :href="part.href"
-                    :target="part.href.startsWith('https:') ? '_blank' : undefined"
-                    rel="noopener noreferrer"
-                    class="rounded-sm text-blue-600 underline underline-offset-2 transition hover:text-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400"
-                    >{{ part.text }}</a><template v-else>{{ part.text }}</template>
-                </template>
-                <button
-                  v-if="message.retry && index === messages.length - 1"
-                  type="button"
-                  class="mt-1 block min-h-6 cursor-pointer rounded-sm border-0 bg-transparent p-0 font-text text-sm font-bold text-blue-600 transition hover:text-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400"
-                  @click="retry"
-                >
-                  {{ t('chat.retry') }}
-                </button>
-              </p>
-            </li>
-
-            <li v-if="typing" class="flex items-end gap-2">
-              <img :src="avatarUrl" alt="" class="size-7 shrink-0 rounded-md" />
-              <p
-                class="m-0 flex gap-1 rounded-2xl rounded-bl-sm bg-gray-100 px-4 py-3.5 dark:bg-gray-900"
-              >
-                <span class="sr-only">{{ t('chat.typing') }}</span>
-                <span
-                  v-for="dot in 3"
-                  :key="dot"
-                  class="size-1.5 animate-bounce rounded-full bg-gray-400 motion-reduce:animate-none"
-                  :style="{ animationDelay: `${(dot - 1) * 150}ms` }"
-                  aria-hidden="true"
+                <img
+                  v-if="message.role === 'assistant'"
+                  :src="avatarUrl"
+                  alt=""
+                  class="size-7 shrink-0 rounded-md"
                 />
-              </p>
-            </li>
-          </ol>
+                <p
+                  class="m-0 max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed wrap-anywhere whitespace-pre-line"
+                  :class="
+                    message.role === 'user'
+                      ? 'rounded-br-sm bg-blue-500 text-white'
+                      : 'rounded-bl-sm bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-white'
+                  "
+                >
+                  <span class="sr-only">
+                    {{ message.role === 'user' ? t('chat.you') : t('chat.assistantName') }}:
+                  </span>
+                  <template v-if="message.role === 'user'">{{ message.text }}</template>
+                  <template v-for="(part, i) in linkify(message.text)" v-else :key="i">
+                    <a
+                      v-if="part.href"
+                      :href="part.href"
+                      :target="part.href.startsWith('https:') ? '_blank' : undefined"
+                      rel="noopener noreferrer"
+                      class="rounded-sm text-blue-600 underline underline-offset-2 transition hover:text-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400"
+                      >{{ part.text }}</a><template v-else>{{ part.text }}</template>
+                  </template>
+                  <button
+                    v-if="message.retry && index === messages.length - 1"
+                    type="button"
+                    class="mt-1 block min-h-6 cursor-pointer rounded-sm border-0 bg-transparent p-0 font-text text-sm font-bold text-blue-600 transition hover:text-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400"
+                    @click="retry"
+                  >
+                    {{ t('chat.retry') }}
+                  </button>
+                </p>
+              </li>
+
+              <li v-if="typing" class="flex items-end gap-2">
+                <img :src="avatarUrl" alt="" class="size-7 shrink-0 rounded-md" />
+                <p
+                  class="m-0 flex gap-1 rounded-2xl rounded-bl-sm bg-gray-100 px-4 py-3.5 dark:bg-gray-900"
+                >
+                  <span class="sr-only">{{ t('chat.typing') }}</span>
+                  <span
+                    v-for="dot in 3"
+                    :key="dot"
+                    class="size-1.5 animate-bounce rounded-full bg-gray-400 motion-reduce:animate-none"
+                    :style="{ animationDelay: `${(dot - 1) * 150}ms` }"
+                    aria-hidden="true"
+                  />
+                </p>
+              </li>
+            </ol>
+          </div>
 
           <!-- Con el móvil girado se ocultan las sugerencias y el uso, para dejar sitio a los mensajes -->
           <ul
@@ -477,7 +484,7 @@ onBeforeUnmount(() => {
             </summary>
             <p class="m-0 pt-1 leading-relaxed">{{ t('chat.privacy.text') }}</p>
           </details>
-        </section>
+        </div>
       </Transition>
 
       <form
@@ -511,8 +518,7 @@ onBeforeUnmount(() => {
             :placeholder="
               limitReached ? t('chat.placeholderLimit', { time: resetTime }) : t('chat.placeholder')
             "
-            aria-controls="chat-panel"
-            :aria-expanded="open"
+            aria-haspopup="dialog"
             @click="openChat"
             @input="openChat"
           />

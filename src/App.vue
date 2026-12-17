@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import AboutSection from './components/AboutSection.vue'
 import ChatWidget from './components/ChatWidget.vue'
 import EducationSection from './components/EducationSection.vue'
@@ -8,12 +9,15 @@ import ProjectsSection from './components/ProjectsSection.vue'
 import SectionDivider from './components/SectionDivider.vue'
 import SkillsSection from './components/SkillsSection.vue'
 import TheHeader from './components/TheHeader.vue'
+
+// Con el chat abierto, la página de detrás no recibe el foco ni la leen los lectores de pantalla
+const chatOpen = ref(false)
 </script>
 
 <template>
-  <TheHeader />
+  <TheHeader :inert="chatOpen" />
   <!-- Hueco abajo para que la barra fija del chat no tape el final de la página -->
-  <main class="pb-28">
+  <main class="pb-28" :inert="chatOpen">
     <AboutSection />
     <SectionDivider />
     <SkillsSection />
@@ -26,5 +30,5 @@ import TheHeader from './components/TheHeader.vue'
     <SectionDivider />
     <ProjectsSection />
   </main>
-  <ChatWidget />
+  <ChatWidget v-model:open="chatOpen" />
 </template>
