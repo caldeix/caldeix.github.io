@@ -50,7 +50,13 @@ function cors(origin: string | null): Record<string, string> {
   }
 }
 
-/** Se queda con la conversación válida más reciente: alterna turnos y acaba en una pregunta */
+/**
+ * Se queda con la conversación válida más reciente: alterna turnos y acaba en una pregunta.
+ *
+ * Riesgo aceptado: la conversación la guarda el navegador, así que alguien puede inventarse turnos
+ * del asistente para intentar sacarlo de su papel. Solo cambia la respuesta que ve esa persona,
+ * que sigue teniendo los mismos límites, y las instrucciones no contienen nada secreto.
+ */
 function parseMessages(body: unknown): Message[] | null {
   const raw = (body as { messages?: unknown })?.messages
   if (!Array.isArray(raw)) return null
