@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { gradientText, iconButton } from '@/ds'
+import { linkify } from '@/linkify'
 import IconClose from './icons/IconClose.vue'
 import IconSend from './icons/IconSend.vue'
 
@@ -386,7 +387,16 @@ onBeforeUnmount(() => {
                 <span class="sr-only">
                   {{ message.role === 'user' ? t('chat.you') : t('chat.assistantName') }}:
                 </span>
-                {{ message.text }}
+                <template v-if="message.role === 'user'">{{ message.text }}</template>
+                <template v-for="(part, i) in linkify(message.text)" v-else :key="i">
+                  <a
+                    v-if="part.href"
+                    :href="part.href"
+                    :target="part.href.startsWith('https:') ? '_blank' : undefined"
+                    rel="noopener noreferrer"
+                    class="rounded-sm text-blue-600 underline underline-offset-2 transition hover:text-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400"
+                    >{{ part.text }}</a><template v-else>{{ part.text }}</template>
+                </template>
                 <button
                   v-if="message.retry && index === messages.length - 1"
                   type="button"
