@@ -1,0 +1,68 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ask, createEnv, question } from './helpers'
+
+beforeEach(() => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+describe('peticiones', () => {
+  it('rechaza las que no vienen del portfolio', async () => {
+    const { env } = createEnv()
+    expect((await ask(env, question('hola'), { origin: null })).status).toBe(403)
+    expect((await ask(env, question('hola'), { origin: 'https://otra.test' })).status).toBe(403)
+  })
+
+  it.each([
+    ['JSON roto', '{x'],
+    ['cuerpo nulo', 'null'],
+    ['rol desconocido', { messages: [{ role: 'system', text: 'x' }] }],
+    ['pregunta vacía', question('   ')],
+  ])('responde 400 con %s', async (_name, body) => {
+    const { env, data } = createEnv()
+    expect((await ask(env, body)).status).toBe(400)
+    expect(data.get('global')).toBeUndefined()
+  })
+
+  it('recorta los mensajes a 1.000 caracteres y junta dos seguidos del mismo lado', async () => {
+    const { env, asked } = createEnv()
+    await ask(env, question('x'.repeat(5000)))
+    expect(asked[0]?.messages[1]?.content).toHaveLength(1000)
+    await ask(env, {
+      messages: [
+        { role: 'user', text: 'a' },
+        { role: 'user', text: 'b' },
+      ],
+    })
+    expect(asked[1]?.messages.slice(1)).toEqual([{ role: 'user', content: 'a\nb' }])
+  })
+})
+
+describe('límites', () => {
+  it('deja 10 preguntas al día por persona', async () => {
+    const { env } = createEnv()
+    for (let i = 0; i < 10; i++) expect((await ask(env, question('a'))).status).toBe(200)
+    const { status, data } = await ask(env, question('a'))
+    expect(status).toBe(429)
+    expect(data.error).toBe('user_limit')
+    expect((await ask(env, question('a'), { ip: '203.0.113.2' })).status).toBe(200)
+  })
+
+  it('corta al llegar al total del día', async () => {
+    const { env } = createEnv({ GLOBAL_DAILY_LIMIT: '2' })
+    await ask(env, question('a'), { ip: '203.0.113.1' })
+    await ask(env, question('a'), { ip: '203.0.113.2' })
+    const { data } = await ask(env, question('a'), { ip: '203.0.113.3' })
+    expect(data.error).toBe('global_limit')
+  })
+
+  it('no cuenta la pregunta si ninguna IA responde', async () => {
+    const { env, data } = createEnv({ AI: { run: async () => Promise.reject(new Error('caída')) } })
+    expect((await ask(env, question('a'))).status).toBe(503)
+    expect(data.get('global')).toBe(0)
+  })
+})
