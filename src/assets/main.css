@@ -1,5 +1,23 @@
 @import "tailwindcss";
 
+/* Fuentes servidas desde la propia web, sin pedir nada a Google. Son variables (todos los grosores
+   en un fichero) y solo llevan el alfabeto latino. Licencia OFL, junto a los ficheros. */
+@font-face {
+  font-family: "Cormorant";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("./fonts/cormorant-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/roboto-latin-wght-normal.woff2") format("woff2");
+}
+
 /* Tokens del DS Personal (https://claude.ai/artifact/KE9YMqqV3zGi7fXeDLcGnA).
    Los grises, azules y esmeralda llevan los valores rgb del DS para que coincidan
    exactamente; mostaza y coral son colores propios del DS. */
