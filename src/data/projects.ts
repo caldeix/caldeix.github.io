@@ -27,6 +27,7 @@ export interface Project {
 const images: Record<ProjectId, string> = {
   taskwave: asset('/proyectos/taskwave.webp'),
   twoBudget: asset('/proyectos/2budget.webp'),
+  cryptoPortfolio: asset('/proyectos/crypto-portfolio.webp'),
   danaRadar: asset('/proyectos/dana-radar.webp'),
   speech2text: asset('/proyectos/speech2text.webp'),
 }
@@ -42,6 +43,7 @@ const logos: Record<TechName, string> = {
   Leaflet: asset('/tech/leaflet.svg'),
   'GitHub Actions': asset('/skills/githubactions.svg'),
   HTML5: asset('/tech/html5.svg'),
+  React: asset('/tech/react.svg'),
   'IA de Chrome': asset('/tech/chrome.svg'),
 }
 

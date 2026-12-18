@@ -280,6 +280,14 @@
           "Hogar compartido en tiempo real y sin conexión, con cifrado de extremo a extremo (AES-256-GCM): en la nube solo hay datos ilegibles."
         ]
       },
+      "cryptoPortfolio": {
+        "tagline": "Seguimiento de una cartera de criptomonedas, sin registro y sin ceder los datos.",
+        "highlights": [
+          "Precio medio de compra, P&L de cada posición y rentabilidad de toda la cartera, con precios en tiempo real de CoinGecko.",
+          "Separa lo abierto de lo cerrado: cuando una moneda llega a cero empieza un ciclo nuevo con su propio resultado, para que el porcentaje signifique algo.",
+          "Sin cuenta, todo se queda en el navegador y se exporta en JSON. Con cuenta se sincroniza entre dispositivos, cifrado de extremo a extremo."
+        ]
+      },
       "danaRadar": {
         "tagline": "Los avisos naranja y rojo de AEMET, dibujados como nubes sobre el mapa de España.",
         "highlights": [

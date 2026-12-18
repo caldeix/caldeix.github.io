@@ -195,6 +195,13 @@ export const projects = [
     tech: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Firebase'],
   },
   {
+    id: 'cryptoPortfolio',
+    name: 'Crypto Portfolio',
+    web: 'https://caldeix.github.io/-crypto_portfolio/',
+    repo: 'https://github.com/caldeix/-crypto_portfolio',
+    tech: ['React', 'JavaScript', 'Firebase'],
+  },
+  {
     id: 'danaRadar',
     name: 'DANA Radar',
     web: 'https://caldeix.github.io/dana-radar/',
